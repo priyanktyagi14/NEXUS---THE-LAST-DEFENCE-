@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import {
+  Bot,
   CheckCircle2,
   ChevronRight,
   Lock,
@@ -29,7 +30,7 @@ import { NexusCore } from '../ui/NexusCore';
 import { SystemHealthBar } from '../ui/SystemHealthBar';
 
 export const CommandCenterScreen: React.FC = () => {
-  const { state, navigate, startMission, setSettingsOpen } = useGame();
+  const { state, navigate, startMission, startTutorial, skipTutorial, setSettingsOpen } = useGame();
 
   const stats = getCampaignStats(state);
   const rank = getRankInfo(state.xp);
@@ -52,6 +53,50 @@ export const CommandCenterScreen: React.FC = () => {
       <NavHeader active="command-center" subtitle="Tactical Command Hub" />
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+        {/* Friendly First-Time Tutorial Prompt (only shown until completed or skipped) */}
+        {!state.hasCompletedTutorial && (
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col gap-3 rounded-lg border-2 border-cyan-400/65 bg-gradient-to-r from-[#071a33]/95 via-[#061229]/95 to-[#120b2c]/95 p-4 shadow-[0_0_24px_rgba(0,240,255,0.18)] sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan-300/70 bg-cyan-500/20 text-cyan-200">
+                <Bot className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="font-mono text-[10px] font-bold tracking-[0.2em] text-cyan-300 uppercase">
+                  New Here? Start With NEMO
+                </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-100 sm:text-sm">
+                  Take a quick, hands-on 1-minute walkthrough where NEMO shows you exactly where to
+                  click and how to spot your first hidden trick.
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2 pl-13 sm:pl-0">
+              <CyberButton
+                variant="cyan"
+                size="sm"
+                onClick={startTutorial}
+                icon={<Play className="h-3.5 w-3.5 fill-current" />}
+              >
+                Start Tutorial
+              </CyberButton>
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playClick();
+                  skipTutorial();
+                }}
+                className="cursor-pointer rounded border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-mono text-[10px] font-semibold text-slate-300 uppercase transition hover:border-slate-500 hover:text-white"
+              >
+                Skip
+              </button>
+            </div>
+          </motion.section>
+        )}
+
         {/* Top Asymmetric Command Deck */}
         <section className="grid gap-5 lg:grid-cols-3">
           {/* Left 2 Columns: System Health & Priority Deployment */}

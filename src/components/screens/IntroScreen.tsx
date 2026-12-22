@@ -57,7 +57,7 @@ const BEATS: StoryBeat[] = [
 ];
 
 export const IntroScreen: React.FC = () => {
-  const { markIntroSeen, navigate } = useGame();
+  const { state, markIntroSeen, navigate, startTutorial } = useGame();
   const [step, setStep] = useState(0);
   const beat = BEATS[step];
   const isLast = step === BEATS.length - 1;
@@ -66,6 +66,11 @@ export const IntroScreen: React.FC = () => {
     markIntroSeen();
     navigate('command-center');
   }, [markIntroSeen, navigate]);
+
+  const finishIntroWithTutorial = useCallback(() => {
+    markIntroSeen();
+    startTutorial();
+  }, [markIntroSeen, startTutorial]);
 
   // Keyboard support for briefing carousel (ArrowLeft / ArrowRight / Enter)
   useEffect(() => {
@@ -177,14 +182,22 @@ export const IntroScreen: React.FC = () => {
                   size="md"
                   onClick={() => {
                     if (isLast) {
-                      finishIntro();
+                      if (!state.hasCompletedTutorial) {
+                        finishIntroWithTutorial();
+                      } else {
+                        finishIntro();
+                      }
                     } else {
                       setStep((s) => s + 1);
                     }
                   }}
                   icon={<ArrowRight className="h-4 w-4" />}
                 >
-                  {isLast ? 'ENTER COMMAND CENTER' : 'CONTINUE'}
+                  {isLast
+                    ? !state.hasCompletedTutorial
+                      ? 'START GUIDED TUTORIAL'
+                      : 'ENTER COMMAND CENTER'
+                    : 'CONTINUE'}
                 </CyberButton>
               </div>
             </GlassPanel>

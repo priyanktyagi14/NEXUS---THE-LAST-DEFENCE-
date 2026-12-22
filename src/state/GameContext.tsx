@@ -29,11 +29,17 @@ interface GameContextValue {
   lastDailyResult: DailyChallengeResult | null;
   paused: boolean;
   settingsOpen: boolean;
+  tutorialActive: boolean;
   missionRunKey: number;
   state: PersistentState;
   toasts: ToastNotification[];
   navigate: (screen: ScreenId) => void;
   startMission: (missionId: MissionId) => void;
+  startTutorial: () => void;
+  completeTutorial: () => void;
+  skipTutorial: () => void;
+  markMechanicGuideSeen: (guideId: string) => void;
+  resetTutorialAndGuides: () => void;
   startDailyChallenge: () => void;
   restartActiveMission: () => void;
   completeMission: (
@@ -72,6 +78,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lastDailyResult, setLastDailyResult] = useState<DailyChallengeResult | null>(null);
   const [paused, setPaused] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tutorialActive, setTutorialActive] = useState(false);
   const [missionRunKey, setMissionRunKey] = useState(0);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
   const stateRef = useRef<PersistentState>(state);
@@ -196,6 +203,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (next: ScreenId) => {
       setPaused(false);
       setSettingsOpen(false);
+      if (next !== 'mission-play') {
+        setTutorialActive(false);
+      }
       setScreen(next);
       syncUrl(next, next === 'mission-play' ? activeMissionId : next === 'boss' ? 'boss' : null, 'push');
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -218,6 +228,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       audio.playStart();
       const targetScreen: ScreenId = missionId === 'boss' ? 'boss' : 'mission-play';
       setPaused(false);
+      setTutorialActive(false);
       setActiveMissionId(missionId);
       setMissionRunKey((k) => k + 1);
       setScreen(targetScreen);
@@ -226,6 +237,65 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [syncUrl],
   );
+
+  const startTutorial = useCallback(() => {
+    audio.unlockFromGesture();
+    audio.playStart();
+    setPaused(false);
+    setSettingsOpen(false);
+    setState((prev) => ({
+      ...prev,
+      hasSeenIntro: true,
+    }));
+    setTutorialActive(true);
+    setActiveMissionId('mission-1');
+    setMissionRunKey((k) => k + 1);
+    setScreen('mission-play');
+    syncUrl('mission-play', 'mission-1', 'push');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [syncUrl]);
+
+  const completeTutorial = useCallback(() => {
+    setTutorialActive(false);
+    setState((prev) => ({
+      ...prev,
+      hasSeenIntro: true,
+      hasCompletedTutorial: true,
+      tutorialSkipped: false,
+      seenMechanicGuides: prev.seenMechanicGuides.includes('prompt-xray')
+        ? prev.seenMechanicGuides
+        : [...prev.seenMechanicGuides, 'prompt-xray'],
+    }));
+  }, []);
+
+  const skipTutorial = useCallback(() => {
+    setTutorialActive(false);
+    setState((prev) => ({
+      ...prev,
+      hasSeenIntro: true,
+      hasCompletedTutorial: true,
+      tutorialSkipped: true,
+    }));
+  }, []);
+
+  const markMechanicGuideSeen = useCallback((guideId: string) => {
+    setState((prev) => {
+      if (prev.seenMechanicGuides.includes(guideId)) return prev;
+      return {
+        ...prev,
+        seenMechanicGuides: [...prev.seenMechanicGuides, guideId],
+      };
+    });
+  }, []);
+
+  const resetTutorialAndGuides = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      hasCompletedTutorial: false,
+      tutorialSkipped: false,
+      seenMechanicGuides: [],
+    }));
+  }, []);
 
   const startDailyChallenge = useCallback(() => {
     audio.unlockFromGesture();
@@ -370,6 +440,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     stateRef.current = fresh;
     setState(fresh);
     setActiveMissionId(null);
+    setTutorialActive(false);
     setLastResult(null);
     setLastDailyResult(null);
     setPaused(false);
@@ -404,11 +475,17 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lastDailyResult,
       paused,
       settingsOpen,
+      tutorialActive,
       missionRunKey,
       state,
       toasts,
       navigate,
       startMission,
+      startTutorial,
+      completeTutorial,
+      skipTutorial,
+      markMechanicGuideSeen,
+      resetTutorialAndGuides,
       startDailyChallenge,
       restartActiveMission,
       completeMission,
@@ -431,11 +508,17 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lastDailyResult,
       paused,
       settingsOpen,
+      tutorialActive,
       missionRunKey,
       state,
       toasts,
       navigate,
       startMission,
+      startTutorial,
+      completeTutorial,
+      skipTutorial,
+      markMechanicGuideSeen,
+      resetTutorialAndGuides,
       startDailyChallenge,
       restartActiveMission,
       completeMission,

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import type { BossStageMeta } from '../../data/bossScenarios';
+import { MISSION_BRIEFINGS } from '../../data/missionBriefings';
 import { useGame } from '../../state/GameContext';
 import { getRankInfo } from '../../systems/scoring';
 import { CyberButton } from '../ui/CyberButton';
@@ -118,24 +119,40 @@ export const BossStageIntro: React.FC<BossStageIntroProps> = ({
               of them!
             </p>
 
-            {/* Beginner-Friendly Quick Summary */}
-            <div className="mt-4 grid gap-2.5 text-left sm:grid-cols-2">
-              <div className="rounded-md border border-slate-800/90 bg-slate-950/70 p-3">
+            {/* Beginner-Friendly 5-Point Briefing Summary */}
+            <div className="mt-4 grid gap-2 text-left sm:grid-cols-2">
+              <div className="rounded-md border border-slate-800/90 bg-slate-950/70 p-2.5">
                 <div className="font-mono text-[10px] font-bold tracking-wider text-cyan-300 uppercase">
-                  Your Goal
+                  1. What Is Happening?
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                  Stop all 5 attack rounds and keep NEMO&apos;s health bar above 0% until the threat
-                  meter drops down.
+                  {MISSION_BRIEFINGS.boss.whatsHappening}
                 </p>
               </div>
-              <div className="rounded-md border border-slate-800/90 bg-slate-950/70 p-3">
-                <div className="font-mono text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
-                  How To Play
+              <div className="rounded-md border border-slate-800/90 bg-slate-950/70 p-2.5">
+                <div className="font-mono text-[10px] font-bold tracking-wider text-rose-300 uppercase">
+                  2. Why Is It Dangerous?
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                  Rounds 1–2 have no rush timer. Rounds 3–5 are timed — click <strong>HINT</strong>{' '}
-                  or <strong>TIME LOCK</strong> anytime you need help!
+                  {MISSION_BRIEFINGS.boss.whyItMatters}
+                </p>
+              </div>
+              <div className="rounded-md border border-slate-800/90 bg-slate-950/70 p-2.5">
+                <div className="font-mono text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
+                  3. What Should You Do?
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                  {MISSION_BRIEFINGS.boss.yourGoal}
+                </p>
+              </div>
+              <div className="rounded-md border border-amber-500/35 bg-amber-500/8 p-2.5">
+                <div className="font-mono text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                  4–5. Controls &amp; Stakes
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-amber-50/95">
+                  Use <strong>HEAL NEMO</strong>, <strong>PAUSE TIMER</strong>, and{' '}
+                  <strong>Hint</strong> anytime. Mistakes lower core health — hit 0% and you can
+                  retry immediately!
                 </p>
               </div>
             </div>

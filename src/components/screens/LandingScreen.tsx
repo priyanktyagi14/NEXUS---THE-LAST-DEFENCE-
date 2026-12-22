@@ -9,12 +9,15 @@ import { GlitchText } from '../ui/GlitchText';
 import { NexusCore } from '../ui/NexusCore';
 
 export const LandingScreen: React.FC = () => {
-  const { state, navigate, updateSettings, setSettingsOpen } = useGame();
+  const { state, navigate, startTutorial, skipTutorial, updateSettings, setSettingsOpen } = useGame();
   const stats = getCampaignStats(state);
   const hasProgress = stats.totalCompleted > 0 || state.xp > 0;
+  const isNewPlayer = !hasProgress && !state.hasCompletedTutorial;
 
   const handlePrimaryAction = () => {
-    if (!state.hasSeenIntro) {
+    if (isNewPlayer) {
+      startTutorial();
+    } else if (!state.hasSeenIntro) {
       navigate('intro');
     } else {
       navigate('command-center');
@@ -160,7 +163,11 @@ export const LandingScreen: React.FC = () => {
             onClick={handlePrimaryAction}
             icon={<Play className="h-4 w-4 fill-current" />}
           >
-            {hasProgress ? 'ENTER COMMAND CENTER' : 'INITIALIZE DEFENSE'}
+            {isNewPlayer
+              ? 'START WITH NEMO'
+              : hasProgress
+                ? 'ENTER COMMAND CENTER'
+                : 'INITIALIZE DEFENSE'}
           </CyberButton>
 
           {hasProgress ? (
@@ -172,6 +179,18 @@ export const LandingScreen: React.FC = () => {
             >
               MISSIONS ({stats.mainCompleted}/{stats.mainTotal})
             </CyberButton>
+          ) : isNewPlayer ? (
+            <CyberButton
+              size="lg"
+              variant="ghost"
+              onClick={() => {
+                skipTutorial();
+                navigate('command-center');
+              }}
+              icon={<Terminal className="h-4 w-4" />}
+            >
+              SKIP TUTORIAL
+            </CyberButton>
           ) : (
             <CyberButton
               size="lg"
@@ -179,7 +198,7 @@ export const LandingScreen: React.FC = () => {
               onClick={() => navigate('command-center')}
               icon={<Terminal className="h-4 w-4" />}
             >
-              SKIP BRIEFING
+              COMMAND CENTER
             </CyberButton>
           )}
         </motion.div>

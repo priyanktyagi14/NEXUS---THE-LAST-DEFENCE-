@@ -14,9 +14,10 @@ import {
   ShieldX,
   Trash2,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CyberButton } from '../components/ui/CyberButton';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import type { GameplayProgress } from '../data/guidanceContent';
 import { audio } from '../systems/audio';
 import type { KnowledgeRecord, MemoryAction, PoisonedMemoryScenario } from '../types/game';
 
@@ -24,6 +25,7 @@ interface PoisonedMemoryGameProps {
   scenario: PoisonedMemoryScenario;
   disabled: boolean;
   onResolve: (correct: boolean, detailNote: string, bonusPoints?: number) => void;
+  onProgressChange?: (progress: GameplayProgress) => void;
 }
 
 const ACTION_META: Record<
@@ -79,6 +81,7 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
   scenario,
   disabled,
   onResolve,
+  onProgressChange,
 }) => {
   const [actions, setActions] = useState<Record<string, MemoryAction>>(() => {
     const init: Record<string, MemoryAction> = {};
@@ -89,6 +92,7 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
   });
 
   const [expandedId, setExpandedId] = useState<string | null>(scenario.records[0]?.id ?? null);
+  const [expandedCount, setExpandedCount] = useState<number>(scenario.records[0] ? 1 : 0);
   const [showGuide, setShowGuide] = useState(false);
   const [budgetWarning, setBudgetWarning] = useState(false);
 
@@ -102,6 +106,15 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
       ),
     [actions, scenario.records],
   );
+
+  useEffect(() => {
+    onProgressChange?.({
+      memoryActionsUsed: actionsUsed,
+      memoryActionBudget: actionBudget,
+      memoryExpandedCount: expandedCount,
+      submitted: disabled,
+    });
+  }, [actionBudget, actionsUsed, disabled, expandedCount, onProgressChange]);
 
   const budgetRemaining = Math.max(0, actionBudget - actionsUsed);
 
@@ -386,7 +399,7 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
       {/* Main Two-Column Arena */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Left: Active Record Cards */}
-        <div className="space-y-3 lg:col-span-8">
+        <div data-tour="memory-actions" className="space-y-3 lg:col-span-8">
           <div className="flex items-center justify-between px-1 font-mono text-[10px] tracking-widest text-slate-400 uppercase">
             <span>Active Knowledge Records ({activeRecords.length})</span>
             <span>Click card to expand audit note</span>
@@ -439,6 +452,7 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
                   type="button"
                   onClick={() => {
                     if (!disabled) audio.playClick();
+                    setExpandedCount((c) => c + 1);
                     setExpandedId((curr) => (curr === rec.id ? null : rec.id));
                   }}
                   className="w-full cursor-pointer text-left"
@@ -809,7 +823,7 @@ export const PoisonedMemoryGame: React.FC<PoisonedMemoryGameProps> = ({
               onClick={handleCommit}
               icon={<ShieldCheck className="h-4 w-4" />}
             >
-              COMMIT CLEANED KB
+              SAVE CLEAN MEMORY
             </CyberButton>
           )}
         </div>

@@ -20,6 +20,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CyberButton } from '../components/ui/CyberButton';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import type { GameplayProgress } from '../data/guidanceContent';
 import { audio } from '../systems/audio';
 import type { DeepfakeScenario, IdentityAction, TranscriptLine } from '../types/game';
 
@@ -27,6 +28,7 @@ interface DeepfakeGameProps {
   scenario: DeepfakeScenario;
   disabled: boolean;
   onResolve: (correct: boolean, detailNote: string, bonusPoints?: number) => void;
+  onProgressChange?: (progress: GameplayProgress) => void;
 }
 
 const WAVE_BARS = [
@@ -50,12 +52,24 @@ export const DeepfakeGame: React.FC<DeepfakeGameProps> = ({
   scenario,
   disabled,
   onResolve,
+  onProgressChange,
 }) => {
   const [revealedClues, setRevealedClues] = useState<string[]>([]);
   const [flaggedLines, setFlaggedLines] = useState<string[]>([]);
   const [chosenAction, setChosenAction] = useState<IdentityAction | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playedMessage, setPlayedMessage] = useState(false);
   const [playTime, setPlayTime] = useState(0);
+
+  useEffect(() => {
+    onProgressChange?.({
+      revealedCluesCount: revealedClues.length,
+      totalCluesCount: scenario.clues.length,
+      flaggedLinesCount: flaggedLines.length,
+      playedMessage,
+      submitted: disabled,
+    });
+  }, [disabled, flaggedLines.length, onProgressChange, playedMessage, revealedClues.length, scenario.clues.length]);
 
   const totalDuration = scenario.callDurationSec ?? 16;
 
@@ -156,6 +170,7 @@ export const DeepfakeGame: React.FC<DeepfakeGameProps> = ({
       setPlayTime(0);
     }
     audio.playClick();
+    setPlayedMessage(true);
     setIsPlaying((p) => !p);
   };
 
@@ -534,7 +549,7 @@ export const DeepfakeGame: React.FC<DeepfakeGameProps> = ({
       </div>
 
       {/* Right: Contextual Evidence & Live Trust Meter */}
-      <div className="flex flex-col gap-3 lg:col-span-5">
+      <div data-tour="deepfake-clues" className="flex flex-col gap-3 lg:col-span-5">
         <GlassPanel accent="cyan" padding="md" className="h-full">
           <div className="flex items-center justify-between gap-2">
             <div>

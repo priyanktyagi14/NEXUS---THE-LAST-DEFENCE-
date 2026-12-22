@@ -26,6 +26,7 @@ export const SettingsPanel: React.FC = () => {
     state,
     updateSettings,
     updatePlayerName,
+    startTutorial,
     resetAllProgress,
   } = useGame();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -394,6 +395,23 @@ export const SettingsPanel: React.FC = () => {
                 <div className="rounded-md border border-slate-800/80 bg-slate-950/60 p-3.5">
                   <DifficultyPicker />
                 </div>
+
+                {/* Replay Interactive Tutorial */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick();
+                    setSettingsOpen(false);
+                    startTutorial();
+                  }}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-md border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2.5 font-mono text-xs text-cyan-100 transition hover:border-cyan-300 hover:bg-cyan-500/18"
+                >
+                  <span className="inline-flex items-center gap-2 font-bold">
+                    <HelpCircle className="h-3.5 w-3.5 text-cyan-300" />
+                    REPLAY NEMO TUTORIAL
+                  </span>
+                  <span className="text-[10px] text-cyan-300/85 uppercase">Keeps Progress</span>
+                </button>
 
                 {/* Danger Zone */}
                 <div className="border-t border-slate-800/80 pt-3">

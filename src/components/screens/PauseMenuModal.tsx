@@ -12,6 +12,7 @@ export const PauseMenuModal: React.FC = () => {
     setPaused,
     setSettingsOpen,
     restartActiveMission,
+    startTutorial,
     navigate,
     state,
     updateSettings,
@@ -121,17 +122,30 @@ export const PauseMenuModal: React.FC = () => {
                   <span>{state.settings.reducedMotion ? 'LOW MOTION' : 'FULL FX'}</span>
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  audio.playClick();
-                  setSettingsOpen(true);
-                }}
-                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-slate-700/60 bg-slate-900/40 px-3 py-2 font-mono text-[11px] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-200"
-              >
-                <Settings className="h-3.5 w-3.5 text-cyan-300" />
-                <span>ALL SETTINGS</span>
-              </button>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick();
+                    setPaused(false);
+                    startTutorial();
+                  }}
+                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 font-mono text-[10px] font-bold text-cyan-200 uppercase transition hover:border-cyan-300 hover:bg-cyan-500/18"
+                >
+                  <span>REPLAY TUTORIAL</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick();
+                    setSettingsOpen(true);
+                  }}
+                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded border border-slate-700/60 bg-slate-900/40 px-3 py-2 font-mono text-[10px] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-200"
+                >
+                  <Settings className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>ALL SETTINGS</span>
+                </button>
+              </div>
             </GlassPanel>
           </motion.div>
         </motion.div>

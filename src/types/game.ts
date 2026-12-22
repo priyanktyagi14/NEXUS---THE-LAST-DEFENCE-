@@ -505,6 +505,9 @@ export interface PersistentState {
   version: number;
   playerName: string;
   hasSeenIntro: boolean;
+  hasCompletedTutorial: boolean;
+  tutorialSkipped?: boolean;
+  seenMechanicGuides: string[];
   xp: number;
   missions: Record<MissionId, MissionProgress>;
   unlockedAchievements: string[];

@@ -14,10 +14,12 @@ import { CyberButton } from '../components/ui/CyberButton';
 import { FeedbackBanner } from '../components/ui/FeedbackBanner';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { HintToggle } from '../components/ui/HintToggle';
+import { MissionBriefingCard } from '../components/ui/MissionBriefingCard';
 import { NexusCore, type NexusCoreMode } from '../components/ui/NexusCore';
 import { ThreatAlertBanner } from '../components/ui/ThreatAlertBanner';
 import { TopHudBar } from '../components/ui/TopHudBar';
 import { BOSS_STAGE_META, BOSS_WAVES } from '../data/bossScenarios';
+import { MISSION_BRIEFINGS } from '../data/missionBriefings';
 import { DIFFICULTIES, MAIN_MISSION_IDS, getMissionMeta } from '../data/missions';
 import { getMissionConfig } from '../data/scenarioRegistry';
 import { useGameEngine } from '../engine/useGameEngine';
@@ -126,6 +128,7 @@ export const BossBattleScreen: React.FC = () => {
   const [flash, setFlash] = useState<'none' | 'hit' | 'purge' | 'repair'>('none');
   const [callout, setCallout] = useState<CombatCallout | null>(null);
   const [finalResult, setFinalResult] = useState<MissionResult | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
 
   const integrityRef = useRef(100);
   const ghostRef = useRef(70);
@@ -657,12 +660,44 @@ export const BossBattleScreen: React.FC = () => {
           )}
         </AnimatePresence>
 
-        {/* Optional Contextual Hint during Boss Round */}
-        {state.settings.showHints && !snapshot.feedback && phase === 'battle' && (
-          <div className="mb-3">
-            <HintToggle key={wave.scenario.id} scenarioId={wave.scenario.id} />
+        {/* Optional Contextual Hint & Help during Boss Round */}
+        {!snapshot.feedback && phase === 'battle' && (
+          <div className="mb-3 flex flex-wrap items-start gap-2">
+            {state.settings.showHints && (
+              <HintToggle key={wave.scenario.id} scenarioId={wave.scenario.id} />
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick();
+                setShowHelp((v) => !v);
+              }}
+              aria-expanded={showHelp}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/12 px-3 py-1.5 font-mono text-[11px] font-bold tracking-wider text-cyan-200 uppercase transition hover:border-cyan-300 hover:bg-cyan-500/20"
+            >
+              {showHelp ? 'Hide Help' : 'Help'}
+            </button>
           </div>
         )}
+
+        <AnimatePresence initial={false}>
+          {showHelp && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+            >
+              <MissionBriefingCard
+                briefing={MISSION_BRIEFINGS.boss}
+                missionLabel="FINAL BOSS"
+                missionTitle="THE GHOST PROTOCOL"
+                mode="in-mission"
+                onClose={() => setShowHelp(false)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Clear Accessible Threat Alert */}
         <ThreatAlertBanner

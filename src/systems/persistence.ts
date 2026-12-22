@@ -52,6 +52,9 @@ export function createInitialState(): PersistentState {
     version: CURRENT_VERSION,
     playerName: 'DEFENDER-01',
     hasSeenIntro: false,
+    hasCompletedTutorial: false,
+    tutorialSkipped: false,
+    seenMechanicGuides: [],
     xp: 0,
     missions,
     unlockedAchievements: [],
@@ -171,6 +174,10 @@ export function loadState(): PersistentState {
     }
 
     const highestComboEver = asFiniteNumber(parsed.highestComboEver);
+    const hasExistingProgress =
+      asFiniteNumber(parsed.xp) > 0 ||
+      totalScenariosAttempted > 0 ||
+      ALL_MISSION_IDS.some((id) => Boolean(mergedMissions[id]?.completed));
 
     return {
       ...fallback,
@@ -180,6 +187,14 @@ export function loadState(): PersistentState {
         typeof parsed.playerName === 'string' && parsed.playerName.trim().length > 0
           ? parsed.playerName
           : fallback.playerName,
+      hasCompletedTutorial:
+        typeof parsed.hasCompletedTutorial === 'boolean'
+          ? parsed.hasCompletedTutorial
+          : hasExistingProgress,
+      tutorialSkipped: Boolean(parsed.tutorialSkipped),
+      seenMechanicGuides: Array.isArray(parsed.seenMechanicGuides)
+        ? parsed.seenMechanicGuides.filter((id): id is string => typeof id === 'string')
+        : [],
       xp: asFiniteNumber(parsed.xp),
       missions: mergedMissions,
       unlockedAchievements: Array.isArray(parsed.unlockedAchievements)

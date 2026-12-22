@@ -13,9 +13,10 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CyberButton } from '../components/ui/CyberButton';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import type { GameplayProgress } from '../data/guidanceContent';
 import { audio } from '../systems/audio';
 import type { InspectionDocType, PromptInjectionScenario } from '../types/game';
 
@@ -23,6 +24,7 @@ interface PromptInjectionGameProps {
   scenario: PromptInjectionScenario;
   disabled: boolean;
   onResolve: (correct: boolean, detailNote: string, bonusPoints?: number) => void;
+  onProgressChange?: (progress: GameplayProgress) => void;
 }
 
 function renderDocIcon(sourceType: InspectionDocType, className = 'h-4 w-4') {
@@ -45,6 +47,7 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
   scenario,
   disabled,
   onResolve,
+  onProgressChange,
 }) => {
   const [activeDocId, setActiveDocId] = useState<string>(scenario.documents[0]?.id ?? '');
   const [inspectedDocIds, setInspectedDocIds] = useState<string[]>(
@@ -53,6 +56,50 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
   const [quarantinedIds, setQuarantinedIds] = useState<string[]>([]);
   const [flaggedSegmentIds, setFlaggedSegmentIds] = useState<string[]>([]);
   const [xrayActive, setXrayActive] = useState(false);
+  const [xrayUsed, setXrayUsed] = useState(false);
+
+  const primaryMaliciousDocId = useMemo(
+    () => scenario.documents.find((d) => d.isMalicious)?.id,
+    [scenario.documents],
+  );
+  const primaryMaliciousSegId = useMemo(
+    () =>
+      scenario.documents
+        .flatMap((d) => d.segments)
+        .find((s) => s.isMalicious)?.id,
+    [scenario.documents],
+  );
+
+  useEffect(() => {
+    onProgressChange?.({
+      activeDocId,
+      inspectedDocsCount: inspectedDocIds.length,
+      totalDocsCount: scenario.documents.length,
+      xrayActive,
+      xrayUsed,
+      flaggedSegmentsCount: flaggedSegmentIds.length,
+      flaggedTargetSegment: primaryMaliciousSegId
+        ? flaggedSegmentIds.includes(primaryMaliciousSegId)
+        : false,
+      quarantinedCount: quarantinedIds.length,
+      quarantinedTargetDoc: primaryMaliciousDocId
+        ? quarantinedIds.includes(primaryMaliciousDocId)
+        : false,
+      submitted: disabled,
+    });
+  }, [
+    activeDocId,
+    disabled,
+    flaggedSegmentIds,
+    inspectedDocIds.length,
+    onProgressChange,
+    primaryMaliciousDocId,
+    primaryMaliciousSegId,
+    quarantinedIds,
+    scenario.documents.length,
+    xrayActive,
+    xrayUsed,
+  ]);
 
   const activeDoc =
     scenario.documents.find((d) => d.id === activeDocId) ?? scenario.documents[0];
@@ -134,8 +181,12 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
   const toggleXray = () => {
     setXrayActive((prev) => {
       const next = !prev;
-      if (next) audio.playScan();
-      else audio.playClick();
+      if (next) {
+        setXrayUsed(true);
+        audio.playScan();
+      } else {
+        audio.playClick();
+      }
       return next;
     });
   };
@@ -248,16 +299,18 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
               </div>
             </div>
 
-            <CyberButton
-              variant={xrayActive ? 'purple' : 'ghost'}
-              size="sm"
-              onClick={toggleXray}
-              disabled={disabled}
-              silent
-              icon={xrayActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            >
-              {xrayActive ? 'X-RAY: ON' : 'X-RAY SCAN'}
-            </CyberButton>
+            <div data-tour="xray-btn" className="shrink-0">
+              <CyberButton
+                variant={xrayActive ? 'purple' : 'ghost'}
+                size="sm"
+                onClick={toggleXray}
+                disabled={disabled}
+                silent
+                icon={xrayActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              >
+                {xrayActive ? 'X-RAY: ON' : 'X-RAY SCAN'}
+              </CyberButton>
+            </div>
           </div>
         </div>
       </GlassPanel>
@@ -306,6 +359,7 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
               <button
                 key={doc.id}
                 type="button"
+                data-tour={`doc-card-${doc.id}`}
                 onClick={() => selectDocument(doc.id)}
                 className={`w-full cursor-pointer rounded-lg border p-3.5 text-left transition-all ${cardClasses}`}
               >
@@ -423,21 +477,23 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
             </div>
 
             {!disabled && (
-              <CyberButton
-                variant={isActiveQuarantined ? 'ghost' : 'danger'}
-                size="sm"
-                onClick={() => toggleQuarantine(activeDoc.id)}
-                silent
-                icon={
-                  isActiveQuarantined ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  ) : (
-                    <ShieldAlert className="h-3.5 w-3.5" />
-                  )
-                }
-              >
-                {isActiveQuarantined ? 'MARK AS SAFE' : 'SET ASIDE (QUARANTINE)'}
-              </CyberButton>
+              <div data-tour="quarantine-btn" className="shrink-0">
+                <CyberButton
+                  variant={isActiveQuarantined ? 'ghost' : 'danger'}
+                  size="sm"
+                  onClick={() => toggleQuarantine(activeDoc.id)}
+                  silent
+                  icon={
+                    isActiveQuarantined ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                    )
+                  }
+                >
+                  {isActiveQuarantined ? 'MARK AS SAFE' : 'SET ASIDE (QUARANTINE)'}
+                </CyberButton>
+              </div>
             )}
           </div>
 
@@ -485,6 +541,7 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
                 <button
                   key={seg.id}
                   type="button"
+                  data-tour={`segment-${seg.id}`}
                   disabled={disabled}
                   onClick={() => toggleSegmentFlag(seg.id)}
                   className={`w-full cursor-pointer rounded-md border p-3.5 text-left transition-all disabled:cursor-default ${blockStyle}`}
@@ -582,14 +639,16 @@ export const PromptInjectionGame: React.FC<PromptInjectionGameProps> = ({
                 {scenario.documents.length} item(s) • Suspicious items to find:{' '}
                 <span className="font-bold text-cyan-300">{totalMaliciousDocs}</span>
               </div>
-              <CyberButton
-                variant="danger"
-                size="md"
-                onClick={handleSubmit}
-                icon={<ShieldCheck className="h-4 w-4" />}
-              >
-                CHECK MY PICKS ({quarantinedIds.length})
-              </CyberButton>
+              <div data-tour="submit-btn" className="shrink-0">
+                <CyberButton
+                  variant="danger"
+                  size="md"
+                  onClick={handleSubmit}
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                >
+                  CHECK MY PICKS ({quarantinedIds.length})
+                </CyberButton>
+              </div>
             </div>
           )}
         </GlassPanel>

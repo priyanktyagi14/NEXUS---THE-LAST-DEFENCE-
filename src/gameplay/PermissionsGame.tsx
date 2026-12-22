@@ -13,9 +13,10 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CyberButton } from '../components/ui/CyberButton';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import type { GameplayProgress } from '../data/guidanceContent';
 import { audio } from '../systems/audio';
 import type {
   AgentPermissionId,
@@ -27,6 +28,7 @@ interface PermissionsGameProps {
   scenario: PermissionsScenario;
   disabled: boolean;
   onResolve: (correct: boolean, detailNote: string, bonusPoints?: number) => void;
+  onProgressChange?: (progress: GameplayProgress) => void;
 }
 
 function renderPermissionIcon(name: string, enabled: boolean) {
@@ -91,6 +93,7 @@ export const PermissionsGame: React.FC<PermissionsGameProps> = ({
   scenario,
   disabled,
   onResolve,
+  onProgressChange,
 }) => {
   const [enabledMap, setEnabledMap] = useState<Record<AgentPermissionId, boolean>>(() => {
     const init = {} as Record<AgentPermissionId, boolean>;
@@ -99,6 +102,7 @@ export const PermissionsGame: React.FC<PermissionsGameProps> = ({
     });
     return init;
   });
+  const [changed, setChanged] = useState(false);
 
   const [traceItems, setTraceItems] = useState<
     Array<{ type: 'ok' | 'warn' | 'fail'; text: string }>
@@ -137,8 +141,18 @@ export const PermissionsGame: React.FC<PermissionsGameProps> = ({
 
   const riskMeta = getRiskLabel(currentRiskPct);
 
+  useEffect(() => {
+    onProgressChange?.({
+      permissionsChanged: changed,
+      enabledPermissionsCount: enabledCount,
+      requiredPermissionsCount: requiredCount,
+      submitted: disabled,
+    });
+  }, [changed, disabled, enabledCount, onProgressChange, requiredCount]);
+
   const togglePermission = (id: AgentPermissionId) => {
     if (disabled) return;
+    setChanged(true);
     setEnabledMap((prev) => {
       const next = !prev[id];
       audio.playToggle(next);
@@ -149,6 +163,7 @@ export const PermissionsGame: React.FC<PermissionsGameProps> = ({
   const disableAll = () => {
     if (disabled) return;
     audio.playClick();
+    setChanged(true);
     const next = {} as Record<AgentPermissionId, boolean>;
     scenario.permissions.forEach((p) => {
       next[p.id] = false;
@@ -319,7 +334,7 @@ export const PermissionsGame: React.FC<PermissionsGameProps> = ({
       </GlassPanel>
 
       {/* 7 Permission Switches Grid */}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div data-tour="permissions-grid" className="grid gap-3 md:grid-cols-2">
         {scenario.permissions.map((perm) => {
           const isOn = Boolean(enabledMap[perm.id]);
           const isCorrectSetting = isOn === perm.required;

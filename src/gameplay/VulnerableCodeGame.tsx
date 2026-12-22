@@ -12,6 +12,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CyberButton } from '../components/ui/CyberButton';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import type { GameplayProgress } from '../data/guidanceContent';
 import { audio } from '../systems/audio';
 import { MAX_TIME_BONUS } from '../systems/scoring';
 import type { VulnerableCodeScenario } from '../types/game';
@@ -22,6 +23,7 @@ interface VulnerableCodeGameProps {
   timeRemaining?: number;
   timeLimit?: number;
   onResolve: (correct: boolean, detailNote: string, bonusPoints?: number) => void;
+  onProgressChange?: (progress: GameplayProgress) => void;
 }
 
 const KEYWORD_SET = new Set([
@@ -88,10 +90,20 @@ export const VulnerableCodeGame: React.FC<VulnerableCodeGameProps> = ({
   timeRemaining,
   timeLimit,
   onResolve,
+  onProgressChange,
 }) => {
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [selectedPatchId, setSelectedPatchId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    onProgressChange?.({
+      selectedLine,
+      selectedPatchId,
+      codeHintOpened: showHint,
+      submitted: disabled,
+    });
+  }, [disabled, onProgressChange, selectedLine, selectedPatchId, showHint]);
 
   const lineIsCorrect =
     selectedLine !== null && scenario.vulnerableLineNumbers.includes(selectedLine);
@@ -287,7 +299,7 @@ export const VulnerableCodeGame: React.FC<VulnerableCodeGameProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto bg-[#040812] p-3 sm:p-4">
+        <div data-tour="code-lines" className="overflow-x-auto bg-[#040812] p-3 sm:p-4">
           <div className="min-w-[460px] space-y-1">
             {scenario.lines.map((line, idx) => {
               const lineNum = idx + 1;
