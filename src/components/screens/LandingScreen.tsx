@@ -203,12 +203,12 @@ export const LandingScreen: React.FC = () => {
           )}
         </motion.div>
 
-        {/* Quick secondary navigation links */}
+        {/* Prominent Briefing Button + secondary links */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.55 }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-400"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-6 flex flex-col items-center gap-3.5"
         >
           <button
             type="button"
@@ -216,34 +216,37 @@ export const LandingScreen: React.FC = () => {
               audio.playClick();
               navigate('intro');
             }}
-            className="cursor-pointer font-mono tracking-wider uppercase transition hover:text-cyan-300"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-cyan-400/55 bg-cyan-500/14 px-5 py-2.5 font-mono text-xs font-bold tracking-wider text-cyan-100 uppercase shadow-[0_0_18px_rgba(0,240,255,0.16)] transition hover:border-cyan-300 hover:bg-cyan-500/24 hover:text-white sm:px-6 sm:py-3 sm:text-sm"
           >
-            ▶ Attack Briefing
+            <Play className="h-3.5 w-3.5 fill-current text-cyan-300 sm:h-4 sm:w-4" aria-hidden="true" />
+            Attack Briefing — Learn What To Do
           </button>
-          <span className="text-slate-700">|</span>
-          <button
-            type="button"
-            onClick={() => {
-              audio.playClick();
-              navigate('achievements');
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 font-mono tracking-wider uppercase transition hover:text-amber-300"
-          >
-            <Award className="h-3.5 w-3.5" />
-            Badges ({state.unlockedAchievements.length})
-          </button>
-          <span className="text-slate-700">|</span>
-          <button
-            type="button"
-            onClick={() => {
-              audio.playClick();
-              setSettingsOpen(true);
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 font-mono tracking-wider uppercase transition hover:text-purple-300"
-          >
-            <Settings className="h-3.5 w-3.5" />
-            Controls
-          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-400">
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick();
+                navigate('achievements');
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 font-mono tracking-wider uppercase transition hover:text-amber-300"
+            >
+              <Award className="h-3.5 w-3.5" />
+              Badges ({state.unlockedAchievements.length})
+            </button>
+            <span className="text-slate-700">|</span>
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick();
+                setSettingsOpen(true);
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 font-mono tracking-wider uppercase transition hover:text-purple-300"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              Controls
+            </button>
+          </div>
         </motion.div>
       </main>
 

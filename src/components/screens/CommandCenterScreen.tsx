@@ -406,9 +406,10 @@ export const CommandCenterScreen: React.FC = () => {
                 audio.playClick();
                 navigate('intro');
               }}
-              className="cursor-pointer rounded border border-slate-700/75 bg-slate-900/70 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-slate-300 uppercase transition hover:border-cyan-400/60 hover:text-cyan-200"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-cyan-400/55 bg-cyan-500/14 px-4 py-2 font-mono text-xs font-bold tracking-wider text-cyan-100 uppercase shadow-[0_0_14px_rgba(0,240,255,0.14)] transition hover:border-cyan-300 hover:bg-cyan-500/24 hover:text-white"
             >
-              ▶ Replay Briefing
+              <Play className="h-3.5 w-3.5 fill-current text-cyan-300" aria-hidden="true" />
+              Replay Briefing
             </button>
             <button
               type="button"
